@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🪂 滑翔伞飞行心理安全评估 | 熊猫派对Fly</title>
+    <style>
+        :root {
+            --sky-top: #1a73e8; --sky-mid: #4fc3f7; --sky-light: #b3e5fc; --sky-pale: #e1f5fe;
+            --brand: #1565c0; --brand-light: #42a5f5;
+            --text-dark: #1a237e; --text-mid: #37474f; --text-light: #78909c;
+            --grade-a: #43a047; --grade-b: #1e88e5; --grade-c: #ff9800; --grade-d: #e53935; --grade-e: #6d1b7b;
+            --radius: 16px; --shadow: 0 8px 32px rgba(21,101,192,0.18);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-light) 70%, var(--sky-pale) 100%);
+            min-height: 100vh; display: flex; justify-content: center; padding: 12px;
+        }
+        body::before { content: ''; position: fixed; width: 260px; height: 80px; top: 60px; left: -40px; border-radius: 50%; background: rgba(255,255,255,0.15); box-shadow: 60px -20px 0 10px rgba(255,255,255,0.1), 120px 0 0 20px rgba(255,255,255,0.08); animation: drift 30s linear infinite; z-index: 0; pointer-events: none; }
+        @keyframes drift { 0%{transform:translateX(0)} 100%{transform:translateX(calc(100vw + 300px))} }
+        .app { width: 100%; max-width: 480px; position: relative; z-index: 1; }
+        .header { text-align: center; padding: 16px 20px 8px; color: white; }
+        .header .brand { font-size: 12px; letter-spacing: 2px; opacity: 0.8; }
+        .header .title { font-size: 18px; font-weight: 700; margin-top: 4px; }
+        .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeUp 0.4s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .start-page { padding: 24px 20px; text-align: center; }
+        .start-page img { width: 100%; max-width: 400px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .start-page h2 { font-size: 20px; color: var(--text-dark); margin-bottom: 8px; line-height: 1.4; }
+        .start-page .subtitle { font-size: 14px; color: var(--text-light); margin-bottom: 16px; }
+        .info-box { background: #f0f7ff; border-radius: 12px; padding: 16px; margin-bottom: 16px; text-align: left; }
+        .info-box p { font-size: 13px; color: var(--text-mid); line-height: 1.7; margin-bottom: 6px; }
+        .info-box .org { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc; }
+        .features-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .feat { text-align: center; min-width: 70px; }
+        .feat .fi { font-size: 22px; margin-bottom: 4px; }
+        .feat .ft { font-size: 11px; color: var(--text-light); }
+        .q-page { padding: 0; }
+        .progress-wrap { padding: 12px 20px 8px; }
+        .progress-bar-bg { height: 6px; background: #e3f2fd; border-radius: 3px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--sky-mid), var(--brand)); border-radius: 3px; transition: width 0.4s ease; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+        .progress-info span { font-size: 12px; color: var(--text-light); }
+        .section-badge { display: inline-block; padding: 4px 12px; background: var(--brand); color: white; border-radius: 12px; font-size: 11px; }
+        .question-body { padding: 8px 20px 12px; min-height: 320px; }
+        .q-title { font-size: 15px; font-weight: 600; color: var(--text-dark); line-height: 1.6; margin-bottom: 12px; padding: 12px; background: #f8f9ff; border-radius: 12px; }
+        .q-num { color: var(--brand); margin-right: 4px; }
+        .options-list { display: flex; flex-direction: column; gap: 8px; }
+        .opt-btn { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 2px solid #e8eaf6; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; font-size: 14px; color: var(--text-mid); line-height: 1.5; }
+        .opt-btn:active, .opt-btn.selected { border-color: var(--brand); background: #e8f0fe; color: var(--text-dark); }
+        .opt-letter { min-width: 24px; height: 24px; border-radius: 50%; background: #e8eaf6; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: var(--brand); flex-shrink: 0; }
+        .opt-btn.selected .opt-letter { background: var(--brand); color: white; }
+        .q-nav { display: flex; justify-content: space-between; padding: 8px 20px 16px; }
+        .btn { padding: 10px 24px; border: none; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .btn-primary { background: linear-gradient(135deg, var(--brand), var(--sky-mid)); color: white; }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-secondary { background: #f0f0f0; color: var(--text-mid); }
+        .result-page { padding: 20px; }
+        .result-header { text-align: center; margin-bottom: 20px; }
+        .result-grade { display: inline-block; padding: 6px 20px; border-radius: 20px; color: white; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+        .result-total { font-size: 48px; font-weight: 800; color: var(--text-dark); }
+        .result-total span { font-size: 16px; font-weight: 400; color: var(--text-light); }
+        .result-title { font-size: 18px; font-weight: 700; color: var(--text-dark); margin: 8px 0 4px; }
+        .result-subtitle { font-size: 13px; color: var(--text-light); }
+        .result-section { margin: 16px 0; }
+        .result-section h3 { font-size: 14px; color: var(--text-dark); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--sky-light); }
+        .result-desc { font-size: 14px; color: var(--text-mid); line-height: 1.8; padding: 12px; background: #f8f9ff; border-radius: 12px; }
+        .dimension-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+        .dim-item { background: #f5f5f5; padding: 10px; border-radius: 8px; text-align: center; }
+        .dim-item .name { font-size: 11px; color: var(--text-light); margin-bottom: 4px; }
+        .dim-item .score { font-size: 18px; font-weight: 700; color: var(--brand); }
+        .dim-item .score span { font-size: 12px; color: var(--text-light); }
+        .grade-table { width: 100%; border-collapse: collapse; margin: 12px 0; text-align: left; font-size: 12px; }
+        .grade-table th { background: #f0f7ff; padding: 8px 10px; color: var(--text-dark); font-weight: 600; }
+        .grade-table td { padding: 8px 10px; border-bottom: 1px solid #eee; color: var(--text-mid); }
+        .grade-table tr.current { background: #e8f5e9; font-weight: 600; }
+        .result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+        .result-note { font-size: 11px; color: var(--text-light); margin-top: 16px; line-height: 1.6; text-align: center; }
+        .footer { text-align: center; padding: 12px; font-size: 11px; color: rgba(255,255,255,0.7); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="brand">熊猫派对Fly</div>
+            <div class="title">滑翔伞飞行心理安全评估</div>
+        </div>
+        <div class="card">
+            <!-- Start Page -->
+            <div class="page active" id="pageStart">
+                <div class="start-page">
+                    <img src="cover.png" alt="滑翔伞飞行">
+                    <h2>RAS-PG 风险认知评估量表</h2>
+                    <div class="subtitle">基于运动心理学的专业测评工具</div>
+                    <div class="info-box">
+                        <p>📋 本评估从运动心理学角度，系统评估飞行员的心理安全状态</p>
+                        <p>🎯 包含4个维度20道情境题</p>
+                        <p>✅ 请根据您的真实想法作答，没有对错之分</p>
+                        <p>⏱️ 测试时间约5-8分钟，满分100分</p>
+                        <div class="org">编制单位：熊猫派对Fly | 版本：V1.0</div>
+                    </div>
+                    <div class="features-row">
+                        <div class="feat"><div class="fi">📝</div><div class="ft">20道情境题</div></div>
+                        <div class="feat"><div class="fi">📊</div><div class="ft">4维度分析</div></div>
+                        <div class="feat"><div class="fi">🎯</div><div class="ft">5等级评定</div></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="startTest()" style="width:80%;padding:14px 28px;font-size:16px">开始评估</button>
+                </div>
+            </div>
+
+            <!-- Question Page -->
+            <div class="page" id="pageQuestion">
+                <div class="q-page">
+                    <div class="progress-wrap">
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:5%"></div></div>
+                        <div class="progress-info">
+                            <span class="section-badge" id="sectionBadge">风险识别能力</span>
+                            <span id="progressText">1 / 20</span>
+                        </div>
+                    </div>
+                    <div class="question-body" id="questionBody"></div>
+                    <div class="q-nav">
+                        <button class="btn btn-secondary" id="btnPrev" onclick="goPrev()" style="visibility:hidden">上一题</button>
+                        <button class="btn btn-primary" id="btnNext" onclick="goNext()" disabled>下一题</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Page -->
+            <div class="page" id="pageResult"><div class="result-page" id="resultContent"></div></div>
+        </div>
+        <div class="footer">熊猫派对Fly · 专业 · 安全 · 快乐飞行</div>
+    </div>
+
+<script>
+// =============================================
+// RAS-PG 量表数据（基于手册完整版）
+// A=1分, B=5分, C=2分, D=4分
+// =============================================
+const SECTIONS = [
+    { name: '风险识别能力', short: '风险识别', questions: [0,1,2,3,4] },
+    { name: '风险评估准确性', short: '风险评估', questions: [5,6,7,8,9] },
+    { name: '风险承受度', short: '风险承受', questions: [10,11,12,13,14] },
+    { name: '风险偏好类型', short: '风险偏好', questions: [15,16,17,18,19] }
+];
+
+const QUESTIONS = [
+    // === 第一部分：风险识别能力 ===
+    {
+        q: '起飞前，你注意到风速比平时稍大，但其他飞行员都在起飞。',
+        opts: [
+            { t: '别人能飞我也能飞，应该没问题', s: 1 },
+            { t: '风速有点大了，我要再观察一下，如果持续大就不飞', s: 5 },
+            { t: '可能有点风险，但我技术好，应该能应付', s: 2 },
+            { t: '这明显不适合我，今天不飞了', s: 4 }
+        ]
+    },
+    {
+        q: '飞行中发现前方有一片看起来很漂亮的积云。',
+        opts: [
+            { t: '太好了，下面肯定有热气流，飞过去上升', s: 1 },
+            { t: '先观察一下云的发展趋势，再决定是否靠近', s: 5 },
+            { t: '应该没事，飞近点看看再说', s: 2 },
+            { t: '积云可能带来乱流，我绕开它', s: 4 }
+        ]
+    },
+    {
+        q: '连续飞行3小时后，你感到有点累，但高度很好，还想再飞一会儿。',
+        opts: [
+            { t: '状态这么好，多飞一会儿，难得的机会', s: 1 },
+            { t: '疲劳会影响判断，再飞10分钟就降落', s: 5 },
+            { t: '累是心理作用，再坚持一下', s: 2 },
+            { t: '立刻找场地降落，安全第一', s: 4 }
+        ]
+    },
+    {
+        q: '好友邀请你尝试一个新场地，他说"这边气流很好，很适合飞XC"。',
+        opts: [
+            { t: '太好了，正好想尝试XC，明天就去', s: 1 },
+            { t: '先了解一下场地特点、气象条件和降落场位置，做好准备再去', s: 5 },
+            { t: '我先跟他飞一次试试，不行就降落', s: 2 },
+            { t: '新场地需要更多准备，等我技术再提升一些', s: 4 }
+        ]
+    },
+    {
+        q: '你注意到自己的装备已经用了3年，但看起来还很新。',
+        opts: [
+            { t: '看起来没问题，等坏了再换', s: 1 },
+            { t: '按厂商建议的使用寿命，该检查或更换了', s: 5 },
+            { t: '再飞一年应该没问题', s: 2 },
+            { t: '装备老化有风险，尽快送检', s: 4 }
+        ]
+    },
+
+    // === 第二部分：风险评估准确性 ===
+    {
+        q: '今天天气：风速15km/h，阵风20km/h，晴朗，你已飞行50小时。',
+        opts: [
+            { t: '低风险，正常飞行', s: 1 },
+            { t: '中等风险，我可以飞但要格外小心', s: 5 },
+            { t: '有一定风险，但应该没问题', s: 2 },
+            { t: '高风险，今天不适合我飞', s: 4 }
+        ]
+    },
+    {
+        q: '飞行中你进入了一片下沉气流，高度快速下降。',
+        opts: [
+            { t: '糟糕，我要坠毁了，赶紧抛副伞', s: 1 },
+            { t: '这是正常的下沉区，我会寻找附近的上升气流或准备降落', s: 5 },
+            { t: '应该能挺过去，继续往前飞', s: 2 },
+            { t: '立即改出，找最近的场地降落，不冒险', s: 4 }
+        ]
+    },
+    {
+        q: '起飞前发现备份伞的定期检查标签过期了一个月。',
+        opts: [
+            { t: '才过期一个月，问题不大', s: 1 },
+            { t: '备份伞是保命装备，必须定期检查，今天不带它或借一个', s: 5 },
+            { t: '先用着，下次记得检查', s: 2 },
+            { t: '坚决不飞，直到送检完毕', s: 4 }
+        ]
+    },
+    {
+        q: '你的技术等级是B级，教练建议你尝试C级动作（螺旋）。',
+        opts: [
+            { t: '教练说可以，应该没问题', s: 1 },
+            { t: '我需要先学习理论知识，在有保护的条件下逐步练习', s: 5 },
+            { t: '试试就知道，不行再改', s: 2 },
+            { t: '我技术还不够，坚决不试', s: 4 }
+        ]
+    },
+    {
+        q: '你计划飞XC越野，航线需要越过一座山。',
+        opts: [
+            { t: '直接飞过去，别人都这么飞', s: 1 },
+            { t: '需要评估山体高度、背风区、上升气流条件，制定应急预案', s: 5 },
+            { t: '飞高点应该没问题', s: 2 },
+            { t: '山那边风险太大，我只飞熟悉的路线', s: 4 }
+        ]
+    },
+
+    // === 第三部分：风险承受度 ===
+    {
+        q: '如果一种飞行90%概率成功完成XC 50公里，10%概率需要紧急降落（安全）。你愿意尝试吗？',
+        opts: [
+            { t: '肯定会试，90%成功率很高', s: 1 },
+            { t: '看具体情况，如果准备充分、气象合适会考虑', s: 5 },
+            { t: '可能会试，看别人先飞', s: 2 },
+            { t: '不会试，10%的风险对我来说太高', s: 4 }
+        ]
+    },
+    {
+        q: '参加比赛，为了争取好成绩，需要在边界天气条件下起飞。',
+        opts: [
+            { t: '比赛就是要有拼劲，飞！', s: 1 },
+            { t: '评估自己的实际水平，如果超出能力范围就放弃', s: 5 },
+            { t: '先起飞试试，不行就降落', s: 2 },
+            { t: '任何边界天气我都不飞，成绩不重要', s: 4 }
+        ]
+    },
+    {
+        q: '已经一个月没飞了，今天天气一般（勉强可以飞）。',
+        opts: [
+            { t: '一个月没飞了，今天必须飞，不然手痒', s: 1 },
+            { t: '先热热身，飞几个起落看看状态，不好就停', s: 5 },
+            { t: '飞一圈过过瘾', s: 2 },
+            { t: '天气一般就不飞，等好天气', s: 4 }
+        ]
+    },
+    {
+        q: '同伴们都完成了一个技术动作（例如360度盘旋），你还没试过。',
+        opts: [
+            { t: '我也必须学会，不能落后', s: 1 },
+            { t: '每个人的进步速度不同，我按自己的节奏学习', s: 5 },
+            { t: '有点着急，想快点追上他们', s: 2 },
+            { t: '那些动作太危险，我不需要学', s: 4 }
+        ]
+    },
+    {
+        q: '飞XC时，前方是一片可能有上升气流的云，但也有一定风险。',
+        opts: [
+            { t: '冒险飞过去，XC就是要追云', s: 1 },
+            { t: '评估云的状态、自己的高度和退路，再决定是否靠近', s: 5 },
+            { t: '跟着别人飞，他们走我就走', s: 2 },
+            { t: '不靠近任何云，安全第一', s: 4 }
+        ]
+    },
+
+    // === 第四部分：风险偏好类型 ===
+    {
+        q: '以下哪种描述最符合你的飞行风格？',
+        opts: [
+            { t: '我喜欢挑战极限，追求刺激，不断突破自己', s: 1 },
+            { t: '我享受飞行的乐趣，在安全的范围内逐步提升', s: 5 },
+            { t: '我喜欢尝试新东西，有时候会比较冒险', s: 2 },
+            { t: '我非常保守，能飞就行，不追求技术和距离', s: 4 }
+        ]
+    },
+    {
+        q: '当你想到滑翔伞运动的风险时，你的态度是？',
+        opts: [
+            { t: '风险是运动的一部分，接受它才能享受飞行', s: 1 },
+            { t: '风险可以管理和控制，通过学习和谨慎来降低', s: 5 },
+            { t: '有点担心，但相信自己能应付', s: 2 },
+            { t: '经常感到害怕，飞行时很紧张', s: 4 }
+        ]
+    },
+    {
+        q: '如果有人评价你"飞得太保守"，你会？',
+        opts: [
+            { t: '管他们怎么说，我知道自己在做什么', s: 1 },
+            { t: '会反思一下，如果确实过于保守可以适当调整，但安全仍是第一', s: 5 },
+            { t: '有点不舒服，可能会尝试更大胆的飞行', s: 2 },
+            { t: '我就是保守，这是我的风格', s: 4 }
+        ]
+    },
+    {
+        q: '你选择飞行装备时，最看重什么？',
+        opts: [
+            { t: '性能和操控性，要最好的飞行体验', s: 1 },
+            { t: '安全性和稳定性的平衡，适合我的水平', s: 5 },
+            { t: '性价比高，性能好就行', s: 2 },
+            { t: '最安全的选择，性能不重要', s: 4 }
+        ]
+    },
+    {
+        q: '你如何看待"今天不飞"这个决定？',
+        opts: [
+            { t: '失败，浪费时间', s: 1 },
+            { t: '明智的决定，安全比飞行更重要', s: 5 },
+            { t: '有点遗憾，但能理解', s: 2 },
+            { t: '经常做这样的决定，我很谨慎', s: 4 }
+        ]
+    }
+];
+
+// 等级定义
+const GRADES = [
+    { grade: 'A', name: '理性风险管理者', min: 85, max: 100, color: 'var(--grade-a)',
+      desc: '能够准确识别和评估飞行风险，风险承受度适中，决策理性，情绪稳定，压力下保持冷静，具备成熟的安全管理能力。',
+      advice: '可以独立进行适合自己等级的飞行，适合尝试XC越野等进阶项目。' },
+    { grade: 'B', name: '谨慎学习者', min: 70, max: 84, color: 'var(--grade-b)',
+      desc: '对风险有一定认识，但有时会犹豫，评估风险时可能过于谨慎，容易受他人影响，需要更多经验来提升判断力。',
+      advice: '需要在教练指导下飞行，多观察经验丰富的飞行员。' },
+    { grade: 'C', name: '经验依赖型', min: 55, max: 69, color: 'var(--grade-c)',
+      desc: '风险识别能力有限，依赖他人判断，可能存在侥幸心理，有时会低估风险，容易受同伴影响做出冒险决定。',
+      advice: '建议加强地面安全课程，暂时不适合独立飞行决策。' },
+    { grade: 'D', name: '高风险倾向型', min: 40, max: 54, color: 'var(--grade-d)',
+      desc: '风险意识薄弱，经常忽视危险信号，过度自信，高估自己的能力，容易冲动决策，可能存在"追求刺激"的心理需求。',
+      advice: '建议暂停飞行，进行心理评估和系统的安全培训。' },
+    { grade: 'E', name: '严重风险认知缺陷', min: 0, max: 39, color: 'var(--grade-e)',
+      desc: '对滑翔伞运动的风险几乎无意识，可能将滑翔伞视为普通娱乐活动，缺乏基本的安全常识。',
+      advice: '不适合继续滑翔伞训练，建议重新评估是否适合这项运动。' }
+];
+
+// 全局状态
+let curQ = 0;
+const answers = new Array(20).fill(-1);
+const letters = ['A', 'B', 'C', 'D'];
+
+function getSectionIndex(qIdx) {
+    if (qIdx < 5) return 0;
+    if (qIdx < 10) return 1;
+    if (qIdx < 15) return 2;
+    return 3;
+}
+
+function startTest() {
+    document.getElementById('pageStart').classList.remove('active');
+    document.getElementById('pageQuestion').classList.add('active');
+    curQ = 0;
+    answers.fill(-1);
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = QUESTIONS[curQ];
+    const si = getSectionIndex(curQ);
+    const sec = SECTIONS[si];
+    const pct = ((curQ + 1) / 20) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = (curQ + 1) + ' / 20';
+    document.getElementById('sectionBadge').textContent = sec.short;
+
+    let html = '<div class="q-title"><span class="q-num">Q' + (curQ + 1) + '.</span> ' + q.q + '</div><div class="options-list">';
+    q.opts.forEach((o, i) => {
+        const sel = answers[curQ] === i ? ' selected' : '';
+        html += `<div class="opt-btn${sel}" onclick="selectOpt(${i})"><span class="opt-letter">${letters[i]}</span><span>${o.t}</span></div>`;
+    });
+    html += '</div>';
+    document.getElementById('questionBody').innerHTML = html;
+
+    document.getElementById('btnPrev').style.visibility = curQ > 0 ? 'visible' : 'hidden';
+    const nextBtn = document.getElementById('btnNext');
+    nextBtn.textContent = curQ === 19 ? '查看结果' : '下一题';
+    nextBtn.disabled = answers[curQ] === -1;
+}
+
+function selectOpt(i) {
+    answers[curQ] = i;
+    renderQuestion();
+    setTimeout(() => {
+        if (curQ < 19) goNext();
+    }, 300);
+}
+
+function goPrev() {
+    if (curQ > 0) { curQ--; renderQuestion(); }
+}
+
+function goNext() {
+    if (answers[curQ] === -1) return;
+    if (curQ < 19) {
+        curQ++;
+        renderQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    // 计算各维度得分
+    let dimScores = [0, 0, 0, 0];
+    answers.forEach((a, i) => {
+        const si = getSectionIndex(i);
+        dimScores[si] += QUESTIONS[i].opts[a].s;
+    });
+    const total = dimScores.reduce((a, b) => a + b, 0);
+
+    // 判断等级
+    let grade = GRADES[GRADES.length - 1];
+    for (let i = 0; i < GRADES.length; i++) {
+        if (total >= GRADES[i].min && total <= GRADES[i].max) {
+            grade = GRADES[i];
+            break;
+        }
+    }
+
+    // 保存记录
+    try {
+        const history = JSON.parse(localStorage.getItem('panda_raspg20') || '[]');
+        history.unshift({
+            total: total,
+            dimScores: dimScores,
+            grade: grade.grade,
+            name: grade.name,
+            date: new Date().toLocaleDateString('zh-CN')
+        });
+        if (history.length > 10) history.pop();
+        localStorage.setItem('panda_raspg20', JSON.stringify(history));
+    } catch(e) {}
+
+    // 渲染结果
+    let html = '<div class="result-header">';
+    html += `<div class="result-grade" style="background:${grade.color}">Type ${grade.grade} · ${grade.name}</div>`;
+    html += `<div class="result-total">${total}<span> / 100</span></div>`;
+    html += `<div class="result-title">${grade.name}</div>`;
+    html += `<div class="result-subtitle">${grade.min}-${grade.max}分</div>`;
+    html += '</div>';
+
+    // 各维度得分
+    html += '<div class="result-section">';
+    html += '<h3>📊 各维度得分</h3>';
+    html += '<div class="dimension-scores">';
+    const dimNames = ['风险识别能力', '风险评估准确性', '风险承受度', '风险偏好类型'];
+    dimNames.forEach((name, i) => {
+        html += `<div class="dim-item"><div class="name">${name}</div><div class="score">${dimScores[i]}<span>/25</span></div></div>`;
+    });
+    html += '</div></div>';
+
+    // 分析
+    html += '<div class="result-section">';
+    html += '<h3>📋 分析</h3>';
+    html += `<div class="result-desc">${grade.desc}</div>`;
+    html += '</div>';
+
+    // 建议
+    html += '<div class="result-section">';
+    html += '<h3>💡 飞行建议</h3>';
+    html += `<div class="result-desc">${grade.advice}</div>`;
+    html += '</div>';
+
+    // 等级对照表
+    html += '<div class="result-section">';
+    html += '<h3>📈 等级对照表</h3>';
+    html += '<table class="grade-table">';
+    html += '<tr><th>类型</th><th>分数</th><th>等级</th></tr>';
+    GRADES.forEach(g => {
+        const cls = g.grade === grade.grade ? ' class="current"' : '';
+        html += `<tr${cls}><td style="color:${g.color};font-weight:700">Type ${g.grade}</td><td>${g.min}-${g.max}分</td><td>${g.name}</td></tr>`;
+    });
+    html += '</table></div>';
+
+    // 答题详情
+    html += '<div class="result-section">';
+    html += '<details><summary style="cursor:pointer;font-size:14px;color:var(--brand);font-weight:600;padding:8px 0">📝 查看答题详情</summary>';
+    html += '<div style="padding:8px 0">';
+    answers.forEach((a, i) => {
+        const q = QUESTIONS[i];
+        html += `<div style="font-size:12px;color:var(--text-mid);padding:6px 0;border-bottom:1px solid #eee">`;
+        html += `<strong>Q${i+1}.</strong> ${q.q}<br>`;
+        html += `你选了：<span style="color:var(--brand);font-weight:600">${letters[a]}. ${q.opts[a].t}</span>`;
+        html += '</div>';
+    });
+    html += '</div></details></div>';
+
+    // 按钮
+    html += '<div class="result-actions">';
+    html += '<button class="btn btn-primary" onclick="restart()">重新测试</button>';
+    html += '</div>';
+
+    html += '<div class="result-note">* 本评估结果仅供参考，不作为飞行资格判定依据<br>* 建议将结果截图分享给教练，获取个性化训练建议</div>';
+
+    document.getElementById('resultContent').innerHTML = html;
+    document.getElementById('pageQuestion').classList.remove('active');
+    document.getElementById('pageResult').classList.add('active');
+}
+
+function restart() {
+    document.getElementById('pageResult').classList.remove('active');
+    document.getElementById('pageStart').classList.add('active');
+}
+</script>
+</body>
+</html>
